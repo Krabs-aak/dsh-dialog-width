@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "对话框宽度",
+    "description": "为对话框提供自适应比例与固定宽度控制，输入框与内容随之重排。",
+    "detail": "docs/DETAIL.md"
+  }
+}

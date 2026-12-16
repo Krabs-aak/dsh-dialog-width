@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-dialog-width
+      name: '@krabs-aak/dsh-dialog-width'

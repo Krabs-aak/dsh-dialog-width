@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Dialog Width",
+    "description": "Adaptive ratio and fixed width control for the conversation dialog.",
+    "detail": "docs/DETAIL.md"
+  }
+}
