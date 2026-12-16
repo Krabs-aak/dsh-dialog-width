@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "DeepSeek Harness 对话框宽度插件：自适应比例 / 固定宽度 / 跟随默认三种模式，内容与输入框随之重排。",
   "type": "module",
-  "author": "krabs <abskrabs@outlook.com>",
+  "author": "Krabs-aak <abskrabs@outlook.com>",
   "license": "MIT",
   "keywords": ["deepseek-harness", "dsh", "plugin", "dialog-width", "conversation"],
   "exports": {
