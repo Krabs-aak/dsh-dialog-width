@@ -50,7 +50,8 @@ dsh plugin add @krabs-aak/dsh-dialog-width
 ## 实现要点
 
 - 通过 DSH 的 `conversation.session.header.utilities` 插槽注入宽度按钮。
-- 宽度引擎用 `MutationObserver` + `ResizeObserver` 监听对话区挂载与尺寸变化，向对话内容容器写入 `--dsh-chat-content-width` 内联变量，从而让内容、输入框和底部组件一并重排。
+- 宽度引擎用 `MutationObserver` + `ResizeObserver` 监听对话区挂载与尺寸变化，向对话内容容器写入宿主输入变量 `--dsh-chat-user-width`；宿主样式据此派生 `--dsh-chat-content-width` 与输入框宽度，让内容、输入框和底部组件一并重排。
+- 设置面板的可见文案与无障碍名称通过 DSH Client locale 服务注册，随界面语言切换即时生效。
 - 设置持久化到 `localStorage`，重启后恢复。
 
 ## License

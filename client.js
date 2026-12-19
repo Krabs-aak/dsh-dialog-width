@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-dialog-width',
+  id: '@krabs-aak/dsh-dialog-width',
   factory(require) {
     const React = require('react');
     const { createElement: h, useState, useEffect, useRef, useCallback } = React;
@@ -47,13 +47,13 @@ window.__ModuleLoader__.load({
       return Math.min(wanted, max);
     }
 
-    // Overriding the inline `--dsh-chat-content-width` wins over the stylesheet
-    // cascade, and `--dsh-composer-card-max-width` recomputes from it, so the
-    // composer and input components follow automatically.
+    // Write the host-owned input variable. The conversation stylesheet derives
+    // `--dsh-chat-content-width` and recomputes the composer max width from it,
+    // so the end reserve and composer stay in sync with the dialog width.
     function applyWidth(body, s) {
       const w = resolveWidth(body.offsetWidth, s);
-      if (w === null) body.style.removeProperty('--dsh-chat-content-width');
-      else body.style.setProperty('--dsh-chat-content-width', w + 'px');
+      if (w === null) body.style.removeProperty('--dsh-chat-user-width');
+      else body.style.setProperty('--dsh-chat-user-width', w + 'px');
     }
 
     // ---- Width engine (global: tracks the conversation body across sessions) ----
@@ -138,13 +138,52 @@ window.__ModuleLoader__.load({
       );
     }
 
+    const LOCALES = {
+      zh: {
+        title: '对话框宽度',
+        panelLabel: '对话框宽度设置',
+        modeLabel: '宽度模式',
+        modeAuto: '自适应',
+        modeFixed: '固定',
+        modeDefault: '默认',
+        ratioLabel: '占用比例 {value}%',
+        minWidthLabel: '最小宽度 {value}px',
+        fixedWidthLabel: '自定义宽度 {value}px',
+        defaultHint: '跟随系统默认，可拖动消息边缘手动调整宽度。',
+      },
+      en: {
+        title: 'Dialog width',
+        panelLabel: 'Dialog width settings',
+        modeLabel: 'Width mode',
+        modeAuto: 'Adaptive',
+        modeFixed: 'Fixed',
+        modeDefault: 'Default',
+        ratioLabel: 'Width ratio {value}%',
+        minWidthLabel: 'Minimum width {value}px',
+        fixedWidthLabel: 'Custom width {value}px',
+        defaultHint: 'Follows the system default; drag the message edge to adjust the width manually.',
+      },
+      ja: {
+        title: 'ダイアログ幅',
+        panelLabel: 'ダイアログ幅の設定',
+        modeLabel: '幅モード',
+        modeAuto: '自動調整',
+        modeFixed: '固定',
+        modeDefault: 'デフォルト',
+        ratioLabel: '占有割合 {value}%',
+        minWidthLabel: '最小幅 {value}px',
+        fixedWidthLabel: 'カスタム幅 {value}px',
+        defaultHint: 'システム既定に従います。メッセージの端をドラッグして幅を調整できます。',
+      },
+    };
+
     const MODES = [
-      { id: 'auto', label: '自适应' },
-      { id: 'fixed', label: '固定' },
-      { id: 'default', label: '默认' },
+      { id: 'auto', key: 'modeAuto' },
+      { id: 'fixed', key: 'modeFixed' },
+      { id: 'default', key: 'modeDefault' },
     ];
 
-    function WidthControl() {
+    function WidthControl({ t }) {
       const [snap, setSnap] = useState(store.getSnapshot());
       const [open, setOpen] = useState(false);
       const rootRef = useRef(null);
@@ -173,31 +212,31 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           className: 'dsww-btn' + (open ? ' dsww-btn-open' : ''),
-          'aria-label': '对话框宽度',
+          'aria-label': t('title'),
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          title: '对话框宽度',
+          title: t('title'),
           onClick: () => setOpen(v => !v),
         }, h(Icon)),
-        open && h('div', { className: 'dsww-pop', role: 'dialog', 'aria-label': '对话框宽度设置' },
-          h('div', { className: 'dsww-pop-title' }, '对话框宽度'),
-          h('div', { className: 'dsww-seg', role: 'group', 'aria-label': '宽度模式' },
-            MODES.map(m => h('button', {
-              key: m.id,
+        open && h('div', { className: 'dsww-pop', role: 'dialog', 'aria-label': t('panelLabel') },
+          h('div', { className: 'dsww-pop-title' }, t('title')),
+          h('div', { className: 'dsww-seg', role: 'group', 'aria-label': t('modeLabel') },
+            MODES.map(mode => h('button', {
+              key: mode.id,
               type: 'button',
-              className: 'dsww-seg-btn' + (snap.mode === m.id ? ' dsww-seg-btn-on' : ''),
-              'aria-pressed': snap.mode === m.id,
-              onClick: () => patch({ mode: m.id }),
-            }, m.label)),
+              className: 'dsww-seg-btn' + (snap.mode === mode.id ? ' dsww-seg-btn-on' : ''),
+              'aria-pressed': snap.mode === mode.id,
+              onClick: () => patch({ mode: mode.id }),
+            }, t(mode.key))),
           ),
           snap.mode === 'auto' && h('div', { className: 'dsww-row' },
-            h('label', { className: 'dsww-label' }, '占用比例 ' + Math.round(snap.ratio * 100) + '%'),
+            h('label', { className: 'dsww-label' }, t('ratioLabel', { value: Math.round(snap.ratio * 100) })),
             h('input', {
               type: 'range', min: 40, max: 100, step: 1,
               value: Math.round(snap.ratio * 100),
               onChange: (e) => patch({ ratio: Number(e.target.value) / 100 }),
             }),
-            h('label', { className: 'dsww-label' }, '最小宽度 ' + snap.minWidth + 'px'),
+            h('label', { className: 'dsww-label' }, t('minWidthLabel', { value: snap.minWidth })),
             h('input', {
               type: 'range', min: 400, max: 1200, step: 20,
               value: snap.minWidth,
@@ -213,27 +252,29 @@ window.__ModuleLoader__.load({
                 onClick: () => patch({ fixedWidth: p }),
               }, p + 'px')),
             ),
-            h('label', { className: 'dsww-label' }, '自定义宽度 ' + snap.fixedWidth + 'px'),
+            h('label', { className: 'dsww-label' }, t('fixedWidthLabel', { value: snap.fixedWidth })),
             h('input', {
               type: 'range', min: 640, max: 1400, step: 20,
               value: snap.fixedWidth,
               onChange: (e) => patch({ fixedWidth: Number(e.target.value) }),
             }),
           ),
-          snap.mode === 'default' && h('p', { className: 'dsww-hint' }, '跟随系统默认，可拖动消息边缘手动调整宽度。'),
+          snap.mode === 'default' && h('p', { className: 'dsww-hint' }, t('defaultHint')),
         ),
       );
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'locale'],
       apply(ctx) {
+        ctx.effect(() => ctx.locale.register('dshDialogWidth', LOCALES), 'dialog-width: dictionaries');
         ctx.effect(installEngine);
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities',
           id: 'dsh-dialog-width',
           order: 0,
           registrant: 'dsh-dialog-width',
+          locale: 'dshDialogWidth',
         }, WidthControl));
       },
     };
